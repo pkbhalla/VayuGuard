@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VayuGuard — GenAI Smog & Urban Air Assistant</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --surface: #ffffff;
+      --text: #13201c;
+      --muted: #4b5e58;
+      --primary: #0f766e;
+      --primary-hover: #0d5c56;
+      --border: #cbd5d1;
+      --danger: #b91c1c;
+      --warn: #b45309;
+      --good: #15803d;
+      --font-scale: 1rem;
+    }
+    body.high-contrast {
+      --bg: #000000;
+      --surface: #111111;
+      --text: #ffffff;
+      --muted: #e2e8f0;
+      --primary: #2dd4bf;
+      --primary-hover: #5eead4;
+      --border: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: var(--font-scale);
+      line-height: 1.5;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+    .brand h1 { margin: 0; font-size: 1.35rem; }
+    .brand p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .a11y-controls { display: flex; gap: 0.5rem; }
+    button {
+      cursor: pointer;
+      font: inherit;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.85rem;
+      background: var(--surface);
+      color: var(--text);
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      font-weight: 600;
+      width: 100%;
+      padding: 0.75rem;
+      margin-top: 0.5rem;
+    }
+    body.high-contrast .btn-primary { color: #000000; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    main {
+      max-width: 1120px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.5rem;
+    }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+    .field { margin-bottom: 0.9rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.25rem; font-size: 0.92rem; }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 0.55rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font: inherit;
+    }
+    .checkbox-row { display: flex; align-items: center; gap: 0.5rem; }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .metric-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.85rem;
+    }
+    .metric-val { font-size: 1.4rem; font-weight: 700; display: block; }
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+    .rec-card {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+    .impact-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px dashed var(--border);
+      font-size: 0.9rem;
+    }
+    @media (max-width: 600px) { .impact-pair { grid-template-columns: 1fr; } }
+    .advisory-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+    .status-banner {
+      padding: 0.75rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>VayuGuard</h1>
+      <p>Hyperlocal Winter Smog &amp; Urban Air Mitigation Assistant</p>
+    </div>
+    <div class="a11y-controls" role="group" aria-label="Accessibility controls">
+      <button type="button" id="btn-font-dec" aria-label="Decrease text size">A-</button>
+      <button type="button" id="btn-font-inc" aria-label="Increase text size">A+</button>
+      <button type="button" id="btn-contrast" aria-pressed="false">High Contrast</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card" aria-labelledby="form-heading">
+      <h2 id="form-heading" style="margin-top:0;">Household &amp; Location Profile</h2>
+      <form id="profile-form">
+        <div class="field">
+          <label for="city">City / Neighborhood</label>
+          <input id="city" name="city" type="text" value="Delhi" required maxlength="80" />
+        </div>
+
+        <div class="field">
+          <label for="manual_aqi">Override AQI (optional — leave blank for live AQI)</label>
+          <input id="manual_aqi" name="manual_aqi" type="number" min="10" max="999" placeholder="Auto-fetched via Open-Meteo" />
+        </div>
+
+        <div class="field">
+          <label for="household_size">Household Size</label>
+          <input id="household_size" name="household_size" type="number" min="1" max="20" value="4" required />
+        </div>
+
+        <div class="field checkbox-row">
+          <input id="vulnerable_members" name="vulnerable_members" type="checkbox" checked />
+          <label for="vulnerable_members" style="margin:0;">Children, elderly, or asthma/cardiac members</label>
+        </div>
+
+        <div class="field">
+          <label for="commute_mode">Primary Daily Commute</label>
+          <select id="commute_mode" name="commute_mode">
+            <option value="two_wheeler">Two-Wheeler / Scooter</option>
+            <option value="petrol_car">Petrol Car</option>
+            <option value="diesel_car">Diesel Car</option>
+            <option value="public_transit">Metro / Public Bus</option>
+            <option value="walk_cycle">Walk / Bicycle</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="daily_commute_km">Daily Round-Trip Commute (km)</label>
+          <input id="daily_commute_km" name="daily_commute_km" type="number" min="0" max="200" step="0.5" value="18" required />
+        </div>
+
+        <div class="field">
+          <label for="cooking_fuel">Primary Cooking Setup</label>
+          <select id="cooking_fuel" name="cooking_fuel">
+            <option value="lpg_no_chimney">LPG Stove (No Electric Chimney)</option>
+            <option value="lpg_chimney">LPG Stove (With Exhaust/Chimney)</option>
+            <option value="induction_electric">Electric Induction</option>
+            <option value="kerosene">Kerosene</option>
+            <option value="biomass_wood">Wood / Biomass</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="indoor_filtration">Current Indoor Air Setup</label>
+          <select id="indoor_filtration" name="indoor_filtration">
+            <option value="sealed_windows_only">Closed Windows Only</option>
+            <option value="none_open_windows">Natural Ventilation / Open Windows</option>
+            <option value="diy_box_fan_hepa">DIY Box Fan + MERV-13/HEPA</option>
+            <option value="commercial_hepa">Commercial HEPA Purifier</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-primary" id="submit-btn">Generate Tailored Action Plan</button>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="results-heading">
+      <h2 id="results-heading" style="margin-top:0;">Tailored Smog Defense &amp; Impact</h2>
+      <div id="status-region" class="status-banner" role="status" aria-live="polite">
+        Enter your city and household routine to fetch live air quality and generate a tailored plan.
+      </div>
+      <div id="results-container"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+vayuguard/
+├── app.py                  # FastAPI server, rate limiting, security headers & API routes
+├── impact_engine.py        # Live Open-Meteo AQI fetcher, PM2.5/CO2e math & Gemini integration
+├── test_engine.py          # Pytest unit & API integration tests
+├── public/
+│   ├── index.html          # Accessible WCAG AA frontend
+│   └── app.js              # Client-side state, XSS-safe DOM rendering & localStorage cache
+├── requirements.txt        # Lean dependencies for fast Vercel cold starts
+└── README.md               # Architecture, security model, & deployment steps
